@@ -1,0 +1,31 @@
+name: probe-treasury
+# Temporary diagnostic for the Treasury yield-curve 404 (2026-12-01). Branch-only; delete after use.
+on:
+  push:
+    branches: [probe-treasury]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Probe Treasury endpoints
+        run: |
+          set +e
+          B="https://home.treasury.gov/resource-center/data-chart-center/interest-rates"
+          for u in \
+            "$B/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2010" \
+            "$B/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2024" \
+            "$B/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2025" \
+            "$B/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value=2026" \
+            "$B/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value_month=202612" \
+            "$B/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value_month=202611" \
+            "$B/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv" \
+            "$B/daily-treasury-rates.csv/2010/all?type=daily_treasury_yield_curve&field_tdr_date_value=2010&page&_format=csv" \
+            "$B/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026" ; do
+            echo "== $u"
+            curl -sS -L -o /tmp/b -m 60 -A "Mozilla/5.0 (PEC dashboard)" -w 'http=%{http_code} ct=%{content_type} size=%{size_download} t=%{time_total}\n' "$u"
+            head -c 400 /tmp/b | tr '\n' ' ' | cut -c1-400; echo
+            grep -o '<d:NEW_DATE[^<]*<' /tmp/b | tail -2
+          done
