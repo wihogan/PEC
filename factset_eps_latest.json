@@ -1,0 +1,13 @@
+{
+  "value": 424.49,
+  "as_of": "2026-12-11",
+  "source": "factset",
+  "pe": 16.6,
+  "price": 7046.57,
+  "url": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_121126.pdf",
+  "fail_days": 0,
+  "last_fail_date": null,
+  "notified": {},
+  "fetched_at": "2026-12-12T03:53:55-08:00",
+  "fetched_pt_date": "2026-12-12"
+}
